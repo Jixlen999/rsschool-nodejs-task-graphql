@@ -1,7 +1,13 @@
 import { GraphQLList, GraphQLNonNull } from 'graphql';
-import { PostFieldsObject } from './schema.js';
+import { CreatePostInput, PostFieldsObject } from './schema.js';
 import type { GraphQLContext } from '../context.js';
 import { UUIDType } from '../types/uuid.js';
+
+interface ICreatePostInput {
+  authorId: string;
+  title: string;
+  content: string;
+}
 
 export const PostQuery = {
   posts: {
@@ -15,6 +21,26 @@ export const PostQuery = {
       const postType = await context.prisma.post.findUnique({ where: { id } });
       if (!postType) return null;
       return postType;
+    },
+  },
+};
+
+export const PostMutation = {
+  createPost: {
+    type: new GraphQLNonNull(PostFieldsObject),
+    args: {
+      dto: {
+        type: new GraphQLNonNull(CreatePostInput),
+      },
+    },
+    resolve: async (_, { dto }: { dto: ICreatePostInput }, context: GraphQLContext) => {
+      return context.prisma.post.create({
+        data: {
+          authorId: dto.authorId,
+          title: dto.title,
+          content: dto.content,
+        },
+      });
     },
   },
 };

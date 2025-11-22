@@ -1,7 +1,14 @@
 import { GraphQLList, GraphQLNonNull } from 'graphql';
-import { ProfileFieldsObject } from './schema.js';
+import { CreateProfileInput, ProfileFieldsObject } from './schema.js';
 import type { GraphQLContext } from '../context.js';
 import { UUIDType } from '../types/uuid.js';
+
+interface ICreateProfileInput {
+  userId: string;
+  memberTypeId: string;
+  isMale: boolean;
+  yearOfBirth: number;
+}
 
 export const ProfileQuery = {
   profiles: {
@@ -15,6 +22,31 @@ export const ProfileQuery = {
       const profileType = await context.prisma.profile.findUnique({ where: { id } });
       if (!profileType) return null;
       return profileType;
+    },
+  },
+};
+
+export const ProfileMutation = {
+  createProfile: {
+    type: new GraphQLNonNull(ProfileFieldsObject),
+    args: {
+      dto: {
+        type: new GraphQLNonNull(CreateProfileInput),
+      },
+    },
+    resolve: async (
+      _,
+      { dto }: { dto: ICreateProfileInput },
+      context: GraphQLContext,
+    ) => {
+      return context.prisma.profile.create({
+        data: {
+          userId: dto.userId,
+          memberTypeId: dto.memberTypeId,
+          isMale: dto.isMale,
+          yearOfBirth: dto.yearOfBirth,
+        },
+      });
     },
   },
 };

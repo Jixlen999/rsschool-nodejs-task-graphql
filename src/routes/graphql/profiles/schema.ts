@@ -1,6 +1,12 @@
-import { GraphQLBoolean, GraphQLInt, GraphQLNonNull, GraphQLObjectType } from 'graphql';
+import {
+  GraphQLBoolean,
+  GraphQLInputObjectType,
+  GraphQLInt,
+  GraphQLNonNull,
+  GraphQLObjectType,
+} from 'graphql';
 import { UUIDType } from '../types/uuid.js';
-import { MemberTypeFieldsObject } from '../member-types/schema.js';
+import { MemberTypeFieldsObject, MemberTypeIdEnum } from '../member-types/schema.js';
 import { GraphQLContext } from '../context.js';
 import { Profile } from '@prisma/client';
 
@@ -20,7 +26,7 @@ export const ProfileFieldsObject = new GraphQLObjectType({
       type: new GraphQLNonNull(UUIDType),
     },
     memberTypeId: {
-      type: new GraphQLNonNull(UUIDType),
+      type: new GraphQLNonNull(MemberTypeIdEnum),
     },
     memberType: {
       type: MemberTypeFieldsObject,
@@ -33,4 +39,22 @@ export const ProfileFieldsObject = new GraphQLObjectType({
       },
     },
   }),
+});
+
+export const CreateProfileInput = new GraphQLInputObjectType({
+  name: 'CreateProfileInput',
+  fields: {
+    isMale: {
+      type: new GraphQLNonNull(GraphQLBoolean),
+    },
+    yearOfBirth: {
+      type: new GraphQLNonNull(GraphQLInt),
+    },
+    userId: {
+      type: new GraphQLNonNull(UUIDType),
+    },
+    memberTypeId: {
+      type: new GraphQLNonNull(MemberTypeIdEnum),
+    },
+  },
 });

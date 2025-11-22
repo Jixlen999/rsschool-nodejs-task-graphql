@@ -1,7 +1,12 @@
 import { GraphQLList, GraphQLNonNull } from 'graphql';
-import { UserFieldsObject } from './schema.js';
+import { CreateUserInput, UserFieldsObject } from './schema.js';
 import type { GraphQLContext } from '../context.js';
 import { UUIDType } from '../types/uuid.js';
+
+interface ICreateUserInput {
+  name: string;
+  balance: number;
+}
 
 export const UserQuery = {
   users: {
@@ -15,6 +20,25 @@ export const UserQuery = {
       const userType = await context.prisma.user.findUnique({ where: { id } });
       if (!userType) return null;
       return userType;
+    },
+  },
+};
+
+export const UserMutation = {
+  createUser: {
+    type: new GraphQLNonNull(UserFieldsObject),
+    args: {
+      dto: {
+        type: new GraphQLNonNull(CreateUserInput),
+      },
+    },
+    resolve: async (_, { dto }: { dto: ICreateUserInput }, context: GraphQLContext) => {
+      return context.prisma.user.create({
+        data: {
+          name: dto.name,
+          balance: dto.balance,
+        },
+      });
     },
   },
 };
