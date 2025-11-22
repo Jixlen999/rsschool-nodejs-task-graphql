@@ -1,9 +1,16 @@
 import {} from '@fastify/type-provider-typebox';
-import { GraphQLFloat, GraphQLNonNull, GraphQLObjectType, GraphQLString } from 'graphql';
+import {
+  GraphQLFloat,
+  GraphQLList,
+  GraphQLNonNull,
+  GraphQLObjectType,
+  GraphQLString,
+} from 'graphql';
 import { UUIDType } from '../types/uuid.js';
 import { ProfileFieldsObject } from '../profiles/schema.js';
 import { GraphQLContext } from '../context.js';
 import { User } from '@prisma/client';
+import { PostFieldsObject } from '../posts/schema.js';
 
 export const UserFieldsObject = new GraphQLObjectType({
   name: 'user',
@@ -22,6 +29,14 @@ export const UserFieldsObject = new GraphQLObjectType({
       resolve: async (user: User, _, context: GraphQLContext) => {
         return context.prisma.profile.findUnique({
           where: { userId: user.id },
+        });
+      },
+    },
+    posts: {
+      type: new GraphQLList(new GraphQLNonNull(PostFieldsObject)),
+      resolve: async (user: User, _, context: GraphQLContext) => {
+        return context.prisma.post.findMany({
+          where: { authorId: user.id },
         });
       },
     },
