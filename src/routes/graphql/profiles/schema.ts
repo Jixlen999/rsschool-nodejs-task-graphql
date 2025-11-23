@@ -11,7 +11,7 @@ import { GraphQLContext } from '../context.js';
 import { Profile } from '@prisma/client';
 
 export const ProfileFieldsObject = new GraphQLObjectType({
-  name: 'profile',
+  name: 'Profile',
   fields: () => ({
     id: {
       type: new GraphQLNonNull(UUIDType),

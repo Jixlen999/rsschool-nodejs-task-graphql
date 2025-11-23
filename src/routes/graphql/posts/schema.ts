@@ -7,7 +7,7 @@ import {
 import { UUIDType } from '../types/uuid.js';
 
 export const PostFieldsObject = new GraphQLObjectType({
-  name: 'post',
+  name: 'Post',
   fields: () => ({
     id: {
       type: new GraphQLNonNull(UUIDType),

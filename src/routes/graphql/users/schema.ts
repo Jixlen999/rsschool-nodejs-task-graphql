@@ -14,7 +14,7 @@ import { User } from '@prisma/client';
 import { PostFieldsObject } from '../posts/schema.js';
 
 export const UserFieldsObject = new GraphQLObjectType({
-  name: 'user',
+  name: 'User',
   fields: () => ({
     id: {
       type: new GraphQLNonNull(UUIDType),
@@ -39,13 +39,27 @@ export const UserFieldsObject = new GraphQLObjectType({
     },
     userSubscribedTo: {
       type: new GraphQLList(new GraphQLNonNull(UserFieldsObject)),
-      resolve: (user: User, _, context: GraphQLContext) => {
+      resolve: (
+        user: User & { userSubscribedTo?: User[] },
+        _,
+        context: GraphQLContext,
+      ) => {
+        if (user.userSubscribedTo !== undefined) {
+          return user.userSubscribedTo.filter((user) => user && user.id);
+        }
         return context.loaders.userSubscribedToByUserId.load(user.id);
       },
     },
     subscribedToUser: {
       type: new GraphQLList(new GraphQLNonNull(UserFieldsObject)),
-      resolve: (user: User, _, context: GraphQLContext) => {
+      resolve: (
+        user: User & { subscribedToUser?: User[] },
+        _,
+        context: GraphQLContext,
+      ) => {
+        if (user.subscribedToUser !== undefined) {
+          return user.subscribedToUser.filter((u) => u && u.id);
+        }
         return context.loaders.subscribedToUserByUserId.load(user.id);
       },
     },

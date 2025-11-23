@@ -2,6 +2,9 @@ import { GraphQLBoolean, GraphQLError, GraphQLList, GraphQLNonNull } from 'graph
 import { CreateUserInput, ChangeUserInput, UserFieldsObject } from './schema.js';
 import type { GraphQLContext } from '../context.js';
 import { UUIDType } from '../types/uuid.js';
+import { parseResolveInfo, ResolveTree } from 'graphql-parse-resolve-info';
+import type { GraphQLResolveInfo } from 'graphql';
+import { Prisma } from '@prisma/client';
 
 interface ICreateUserInput {
   name: string;
@@ -16,10 +19,25 @@ interface IChangeUserInput {
   };
 }
 
+interface UserResolveFields {
+  [key: string]: ResolveTree;
+}
+
 export const UserQuery = {
   users: {
     type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(UserFieldsObject))),
-    resolve: async (_, __, context: GraphQLContext) => context.prisma.user.findMany(),
+    resolve: async (_, __, context: GraphQLContext, info: GraphQLResolveInfo) => {
+      const parsed = parseResolveInfo(info);
+      const fields = (parsed?.fieldsByTypeName?.User ?? {}) as UserResolveFields;
+      const include: Prisma.UserInclude = {};
+
+      if (fields.userSubscribedTo) include.userSubscribedTo = true;
+      if (fields.subscribedToUser) include.subscribedToUser = true;
+      if (fields.profile) include.profile = true;
+      if (fields.posts) include.posts = true;
+
+      return context.prisma.user.findMany({ include });
+    },
   },
   user: {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
