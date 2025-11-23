@@ -101,4 +101,63 @@ export const UserMutation = {
       });
     },
   },
+  subscribeTo: {
+    type: new GraphQLNonNull(GraphQLBoolean),
+    args: {
+      userId: {
+        type: new GraphQLNonNull(UUIDType),
+      },
+      authorId: {
+        type: new GraphQLNonNull(UUIDType),
+      },
+    },
+    resolve: async (
+      _,
+      { userId, authorId }: { userId: string; authorId: string },
+      context: GraphQLContext,
+    ) => {
+      if (userId === authorId) return false;
+
+      try {
+        await context.prisma.subscribersOnAuthors.upsert({
+          where: {
+            subscriberId_authorId: { subscriberId: userId, authorId },
+          },
+          create: { subscriberId: userId, authorId },
+          update: {},
+        });
+        return true;
+      } catch (error) {
+        return false;
+      }
+    },
+  },
+  unsubscribeFrom: {
+    type: new GraphQLNonNull(GraphQLBoolean),
+    args: {
+      userId: {
+        type: new GraphQLNonNull(UUIDType),
+      },
+      authorId: {
+        type: new GraphQLNonNull(UUIDType),
+      },
+    },
+    resolve: async (
+      _,
+      { userId, authorId }: { userId: string; authorId: string },
+      context: GraphQLContext,
+    ) => {
+      const exists = await context.prisma.subscribersOnAuthors.findUnique({
+        where: { subscriberId_authorId: { subscriberId: userId, authorId } },
+      });
+
+      if (!exists) return false;
+
+      await context.prisma.subscribersOnAuthors.delete({
+        where: { subscriberId_authorId: { subscriberId: userId, authorId } },
+      });
+
+      return true;
+    },
+  },
 };
