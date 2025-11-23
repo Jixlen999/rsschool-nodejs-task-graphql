@@ -1,5 +1,5 @@
-import { GraphQLBoolean, GraphQLList, GraphQLNonNull } from 'graphql';
-import { CreatePostInput, PostFieldsObject } from './schema.js';
+import { GraphQLBoolean, GraphQLError, GraphQLList, GraphQLNonNull } from 'graphql';
+import { ChangePostInput, CreatePostInput, PostFieldsObject } from './schema.js';
 import type { GraphQLContext } from '../context.js';
 import { UUIDType } from '../types/uuid.js';
 
@@ -7,6 +7,15 @@ interface ICreatePostInput {
   authorId: string;
   title: string;
   content: string;
+}
+
+interface IChangePostInput {
+  id: string;
+  dto: {
+    authorId: string;
+    title: string;
+    content: string;
+  };
 }
 
 export const PostQuery = {
@@ -61,6 +70,37 @@ export const PostMutation = {
       } catch (error) {
         return false;
       }
+    },
+  },
+  changePost: {
+    type: new GraphQLNonNull(PostFieldsObject),
+    args: {
+      id: {
+        type: new GraphQLNonNull(UUIDType),
+      },
+      dto: {
+        type: new GraphQLNonNull(ChangePostInput),
+      },
+    },
+    resolve: async (_, { id, dto }: IChangePostInput, context: GraphQLContext) => {
+      const exists = await context.prisma.post.findUnique({
+        where: {
+          id,
+        },
+      });
+
+      if (!exists) {
+        throw new GraphQLError('Post with provided id does bot exist', {
+          extensions: { code: 'NOT_FOUND' },
+        });
+      }
+
+      return context.prisma.post.update({
+        where: {
+          id,
+        },
+        data: dto,
+      });
     },
   },
 };

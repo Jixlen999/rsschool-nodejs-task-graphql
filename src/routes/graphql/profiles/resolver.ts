@@ -1,5 +1,5 @@
-import { GraphQLBoolean, GraphQLList, GraphQLNonNull } from 'graphql';
-import { CreateProfileInput, ProfileFieldsObject } from './schema.js';
+import { GraphQLBoolean, GraphQLError, GraphQLList, GraphQLNonNull } from 'graphql';
+import { ChangeProfileInput, CreateProfileInput, ProfileFieldsObject } from './schema.js';
 import type { GraphQLContext } from '../context.js';
 import { UUIDType } from '../types/uuid.js';
 
@@ -8,6 +8,16 @@ interface ICreateProfileInput {
   memberTypeId: string;
   isMale: boolean;
   yearOfBirth: number;
+}
+
+interface IChangeProfileInput {
+  id: string;
+  dto: {
+    userId: string;
+    memberTypeId: string;
+    isMale: boolean;
+    yearOfBirth: number;
+  };
 }
 
 export const ProfileQuery = {
@@ -58,7 +68,7 @@ export const ProfileMutation = {
     },
     resolve: async (_, { id }: { id: string }, context: GraphQLContext) => {
       try {
-        await context.prisma.post.delete({
+        await context.prisma.profile.delete({
           where: {
             id,
           },
@@ -67,6 +77,37 @@ export const ProfileMutation = {
       } catch (error) {
         return false;
       }
+    },
+  },
+  changeProfile: {
+    type: new GraphQLNonNull(ProfileFieldsObject),
+    args: {
+      id: {
+        type: new GraphQLNonNull(UUIDType),
+      },
+      dto: {
+        type: new GraphQLNonNull(ChangeProfileInput),
+      },
+    },
+    resolve: async (_, { id, dto }: IChangeProfileInput, context: GraphQLContext) => {
+      const exists = await context.prisma.profile.findUnique({
+        where: {
+          id,
+        },
+      });
+
+      if (!exists) {
+        throw new GraphQLError('Post with provided id does bot exist', {
+          extensions: { code: 'NOT_FOUND' },
+        });
+      }
+
+      return context.prisma.profile.update({
+        where: {
+          id,
+        },
+        data: dto,
+      });
     },
   },
 };

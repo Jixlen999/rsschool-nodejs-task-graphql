@@ -1,11 +1,19 @@
-import { GraphQLBoolean, GraphQLList, GraphQLNonNull } from 'graphql';
-import { CreateUserInput, UserFieldsObject } from './schema.js';
+import { GraphQLBoolean, GraphQLError, GraphQLList, GraphQLNonNull } from 'graphql';
+import { CreateUserInput, ChangeUserInput, UserFieldsObject } from './schema.js';
 import type { GraphQLContext } from '../context.js';
 import { UUIDType } from '../types/uuid.js';
 
 interface ICreateUserInput {
   name: string;
   balance: number;
+}
+
+interface IChangeUserInput {
+  id: string;
+  dto: {
+    name: string;
+    balance: number;
+  };
 }
 
 export const UserQuery = {
@@ -60,6 +68,37 @@ export const UserMutation = {
       } catch (error) {
         return false;
       }
+    },
+  },
+  changeUser: {
+    type: new GraphQLNonNull(UserFieldsObject),
+    args: {
+      id: {
+        type: new GraphQLNonNull(UUIDType),
+      },
+      dto: {
+        type: new GraphQLNonNull(ChangeUserInput),
+      },
+    },
+    resolve: async (_, { id, dto }: IChangeUserInput, context: GraphQLContext) => {
+      const exists = await context.prisma.user.findUnique({
+        where: {
+          id,
+        },
+      });
+
+      if (!exists) {
+        throw new GraphQLError('Post with provided id does bot exist', {
+          extensions: { code: 'NOT_FOUND' },
+        });
+      }
+
+      return context.prisma.user.update({
+        where: {
+          id,
+        },
+        data: dto,
+      });
     },
   },
 };
