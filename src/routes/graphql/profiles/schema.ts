@@ -30,13 +30,8 @@ export const ProfileFieldsObject = new GraphQLObjectType({
     },
     memberType: {
       type: MemberTypeFieldsObject,
-      resolve: async (profile: Profile, _, context: GraphQLContext) => {
-        return context.prisma.memberType.findUnique({
-          where: {
-            id: profile.memberTypeId,
-          },
-        });
-      },
+      resolve: (profile: Profile, _, context: GraphQLContext) =>
+        context.loaders.memberTypeById.load(profile.memberTypeId),
     },
   }),
 });

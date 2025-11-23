@@ -4,6 +4,7 @@ import { parse, validate, execute, GraphQLError } from 'graphql';
 import depthLimit from 'graphql-depth-limit';
 import { GraphQLContext } from './context.js';
 import { schema } from './schema.js';
+import { createLoaders } from './loaders.js';
 
 const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
   const { prisma } = fastify;
@@ -18,8 +19,10 @@ const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
       },
     },
     async handler(req) {
-      const context: GraphQLContext = { prisma };
-
+      const context: GraphQLContext = {
+        prisma,
+        loaders: createLoaders(prisma),
+      };
       try {
         const document = parse(req.body.query);
 

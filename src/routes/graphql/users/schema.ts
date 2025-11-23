@@ -27,44 +27,26 @@ export const UserFieldsObject = new GraphQLObjectType({
     },
     profile: {
       type: ProfileFieldsObject,
-      resolve: async (user: User, _, context: GraphQLContext) => {
-        return context.prisma.profile.findUnique({
-          where: { userId: user.id },
-        });
+      resolve: (user: User, _, context: GraphQLContext) => {
+        return context.loaders.profilesByUserId.load(user.id);
       },
     },
     posts: {
       type: new GraphQLList(new GraphQLNonNull(PostFieldsObject)),
-      resolve: async (user: User, _, context: GraphQLContext) => {
-        return context.prisma.post.findMany({
-          where: { authorId: user.id },
-        });
+      resolve: (user: User, _, context: GraphQLContext) => {
+        return context.loaders.postsByUserId.load(user.id);
       },
     },
     userSubscribedTo: {
       type: new GraphQLList(new GraphQLNonNull(UserFieldsObject)),
-      resolve: async (user: User, _, context: GraphQLContext) => {
-        const subscriptions = await context.prisma.subscribersOnAuthors.findMany({
-          where: {
-            subscriberId: user.id,
-          },
-          include: { author: true },
-        });
-        return subscriptions.map((s) => s.author);
+      resolve: (user: User, _, context: GraphQLContext) => {
+        return context.loaders.userSubscribedToByUserId.load(user.id);
       },
     },
     subscribedToUser: {
       type: new GraphQLList(new GraphQLNonNull(UserFieldsObject)),
-      resolve: async (user: User, _, context: GraphQLContext) => {
-        const subscriptions = await context.prisma.subscribersOnAuthors.findMany({
-          where: {
-            authorId: user.id,
-          },
-          include: {
-            subscriber: true,
-          },
-        });
-        return subscriptions.map((s) => s.subscriber);
+      resolve: (user: User, _, context: GraphQLContext) => {
+        return context.loaders.subscribedToUserByUserId.load(user.id);
       },
     },
   }),
