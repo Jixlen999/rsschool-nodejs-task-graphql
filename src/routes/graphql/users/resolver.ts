@@ -1,4 +1,4 @@
-import { GraphQLList, GraphQLNonNull } from 'graphql';
+import { GraphQLBoolean, GraphQLList, GraphQLNonNull } from 'graphql';
 import { CreateUserInput, UserFieldsObject } from './schema.js';
 import type { GraphQLContext } from '../context.js';
 import { UUIDType } from '../types/uuid.js';
@@ -14,6 +14,7 @@ export const UserQuery = {
     resolve: async (_, __, context: GraphQLContext) => context.prisma.user.findMany(),
   },
   user: {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     type: UserFieldsObject,
     args: { id: { type: new GraphQLNonNull(UUIDType) } },
     resolve: async (_, { id }: { id: string }, context: GraphQLContext) => {
@@ -39,6 +40,26 @@ export const UserMutation = {
           balance: dto.balance,
         },
       });
+    },
+  },
+  deleteUser: {
+    type: new GraphQLNonNull(GraphQLBoolean),
+    args: {
+      id: {
+        type: new GraphQLNonNull(UUIDType),
+      },
+    },
+    resolve: async (_, { id }: { id: string }, context: GraphQLContext) => {
+      try {
+        await context.prisma.user.delete({
+          where: {
+            id,
+          },
+        });
+        return true;
+      } catch (error) {
+        return false;
+      }
     },
   },
 };

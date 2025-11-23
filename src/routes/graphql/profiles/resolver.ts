@@ -1,4 +1,4 @@
-import { GraphQLList, GraphQLNonNull } from 'graphql';
+import { GraphQLBoolean, GraphQLList, GraphQLNonNull } from 'graphql';
 import { CreateProfileInput, ProfileFieldsObject } from './schema.js';
 import type { GraphQLContext } from '../context.js';
 import { UUIDType } from '../types/uuid.js';
@@ -47,6 +47,26 @@ export const ProfileMutation = {
           yearOfBirth: dto.yearOfBirth,
         },
       });
+    },
+  },
+  deleteProfile: {
+    type: new GraphQLNonNull(GraphQLBoolean),
+    args: {
+      id: {
+        type: new GraphQLNonNull(UUIDType),
+      },
+    },
+    resolve: async (_, { id }: { id: string }, context: GraphQLContext) => {
+      try {
+        await context.prisma.post.delete({
+          where: {
+            id,
+          },
+        });
+        return true;
+      } catch (error) {
+        return false;
+      }
     },
   },
 };
